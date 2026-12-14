@@ -25,9 +25,28 @@ let saved: Msg[] | null = null
 let nextId = 1
 
 // Reconhecimento de voz do navegador (quando existe)
-type SR = { lang: string; interimResults: boolean; start: () => void; stop: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null }
+type SR = { lang: string; interimResults: boolean; start: () => void; stop: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error?: string }) => void) | null }
 const SpeechRec: (new () => SR) | undefined =
   typeof window !== 'undefined' ? ((window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => SR }).webkitSpeechRecognition) : undefined
+
+/** Explica em linguagem simples por que a voz não funcionou. */
+function voiceErrorText(err: string) {
+  switch (err) {
+    case 'not-allowed':
+    case 'service-not-allowed':
+      return 'Não tenho permissão para usar o microfone. Clique no cadeado ao lado do endereço do site, permita o microfone e tente de novo. Se estiver no Brave ou no Opera, a voz não funciona: use o Chrome ou o Edge.'
+    case 'no-speech':
+      return 'Não ouvi nada. Toque no microfone e comece a falar logo em seguida, pertinho do microfone.'
+    case 'audio-capture':
+      return 'Não encontrei um microfone neste aparelho. Confira se ele está conectado e liberado nas configurações do sistema.'
+    case 'network':
+      return 'O reconhecimento de voz do navegador precisa de internet. Confira sua conexão e tente de novo, ou escreva para mim.'
+    case 'language-not-supported':
+      return 'Este navegador não reconhece voz em português. Tente o Chrome ou escreva para mim.'
+    default:
+      return 'Não consegui ouvir. Tente novamente ou escreva para mim.'
+  }
+}
 
 export default function GlowChat() {
   const { db, update } = useStore()
@@ -105,13 +124,20 @@ export default function GlowChat() {
       send(said)
     }
     rec.onend = () => setListening(false)
-    rec.onerror = () => {
+    rec.onerror = (e) => {
       setListening(false)
-      reply({ mood: 'triste', text: 'Não consegui ouvir. Tente novamente ou escreva para mim.' })
+      const err = e.error ?? ''
+      if (err === 'aborted') return // você mesma parou de gravar
+      reply({ mood: 'triste', text: voiceErrorText(err) })
     }
     recRef.current = rec
     setListening(true)
-    rec.start()
+    try {
+      rec.start()
+    } catch {
+      setListening(false)
+      reply({ mood: 'triste', text: voiceErrorText('') })
+    }
   }
 
   const lastGlow = [...msgs].reverse().find((m) => m.from === 'glow')
