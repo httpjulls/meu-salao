@@ -1,13 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { DB } from './types'
-import { emptyDB, makeSeed } from './seed'
+import { emptyDB, makeSeed, migrate } from './seed'
 
 const KEY = 'meu-salao:db:v1'
 
 function load(): DB {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return JSON.parse(raw) as DB
+    if (raw) return migrate(JSON.parse(raw) as Partial<DB>)
   } catch {
     /* dados corrompidos: começa de novo */
   }
