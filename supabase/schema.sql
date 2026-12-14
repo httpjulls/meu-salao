@@ -154,7 +154,8 @@ declare
   antecedencia int;
   hoje_local timestamp;
 begin
-  select * into cat from public.catalogos where slug = p_slug and publicado;
+  -- trava o catálogo até o fim: dois pedidos ao mesmo tempo não pegam o mesmo horário
+  select * into cat from public.catalogos where slug = p_slug and publicado for update;
   if not found then
     raise exception 'catalogo_indisponivel' using errcode = 'P0001';
   end if;

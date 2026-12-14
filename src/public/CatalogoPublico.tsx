@@ -163,6 +163,7 @@ export default function CatalogoPublico({ slug }: { slug: string }) {
           busy={busy}
           chosen={chosen}
           onClose={() => setBooking(false)}
+          onRefresh={refresh}
           onDone={() => {
             setSel([])
             refresh()
@@ -198,7 +199,7 @@ function ServiceRow({ s, c, on, onToggle }: { s: PublicService; c: PublicCatalog
   )
 }
 
-function Booking({ slug, c, busy, chosen, onClose, onDone }: { slug: string; c: PublicCatalog; busy: Busy[]; chosen: PublicService[]; onClose: () => void; onDone: () => void }) {
+function Booking({ slug, c, busy, chosen, onClose, onRefresh, onDone }: { slug: string; c: PublicCatalog; busy: Busy[]; chosen: PublicService[]; onClose: () => void; onRefresh: () => void; onDone: () => void }) {
   const totalMin = chosen.reduce((s, x) => s + x.durationMin, 0)
   const total = chosen.reduce((s, x) => s + x.price, 0)
   const [step, setStep] = useState<'quando' | 'dados' | 'pronto'>('quando')
@@ -223,7 +224,9 @@ function Booking({ slug, c, busy, chosen, onClose, onDone }: { slug: string; c: 
     return out
   }, [c, busy, totalMin])
 
-  const [date, setDate] = useState(days[0]?.date ?? '')
+  const [picked, setDate] = useState(days[0]?.date ?? '')
+  // se o dia escolhido ficou sem vaga depois de atualizar, cai no primeiro com vaga
+  const date = days.some((d) => d.date === picked) ? picked : (days[0]?.date ?? '')
   const [time, setTime] = useState<number | null>(null)
   const slots = days.find((d) => d.date === date)?.slots ?? []
   const telOk = onlyDigits(tel).length >= 10 && onlyDigits(tel).length <= 13
@@ -247,7 +250,7 @@ function Booking({ slug, c, busy, chosen, onClose, onDone }: { slug: string; c: 
       if (/horario_ocupado|horario_passou/.test(e.message)) {
         setStep('quando')
         setTime(null)
-        onDone()
+        onRefresh()
       }
       return
     }

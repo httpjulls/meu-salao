@@ -210,8 +210,10 @@ export function CloudProvider({ children }: { children: ReactNode }) {
     const remote = full.dados as DB
     const merged = dirty && meta.base ? merge3(meta.base, local, remote) : remote
     if (!apply(local, merged)) return
-    if (same(merged, remote)) setMeta({ userId: uid, versao: full.versao, base: remote })
-    else await push(uid, merged, full.versao)
+    // a base passa a ser a versão da nuvem: se o envio for recusado, só as
+    // mudanças deste aparelho contam como locais na próxima tentativa
+    setMeta({ userId: uid, versao: full.versao, base: remote })
+    if (!same(merged, remote)) await push(uid, merged, full.versao)
   }, [apply, create, push])
 
   const loadPedidos = useCallback(async () => {
@@ -343,9 +345,11 @@ export function CloudProvider({ children }: { children: ReactNode }) {
   }, [payload, user, choice, sync.lastAt])
 
   const respondPedido = useCallback(async (id: string, status: 'aceito' | 'recusado') => {
-    const { error } = await supabase!.from('pedidos').update({ status }).eq('id', id)
+    // só responde se ainda estiver pendente (evita aceitar duas vezes em dois aparelhos)
+    const { data, error } = await supabase!.from('pedidos').update({ status }).eq('id', id).eq('status', 'pendente').select('id')
     if (error) throw new Error(errorText(error))
     setPedidos((p) => p.filter((x) => x.id !== id))
+    if (!data.length) throw new Error('Esse pedido já foi respondido em outro aparelho.')
   }, [])
 
   // ---------- conta ----------
