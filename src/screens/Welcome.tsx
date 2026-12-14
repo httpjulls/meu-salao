@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarCheck, ChevronLeft, ChevronRight, Package, Wallet } from 'lucide-react'
 import { brand, stickers, type GlowMood } from '../assets'
 import { useStore } from '../data/store'
 import { Field, Glow } from '../ui/components'
@@ -64,30 +64,50 @@ export default function Welcome() {
 
   if (step === 'intro')
     return (
-      <div className="welcome">
-        <Ribbon />
-        <div className="welcome-logo">
-          <img src={brand.icone} alt="" className="welcome-icon" />
-          <h1 className="welcome-name">Meu Salão</h1>
-          <p className="welcome-tag">Beleza que organiza e cresce.</p>
+      <div className="welcome welcome-pro">
+        <div className="wp-bg" aria-hidden />
+        <img src={brand.logo} alt="Meu Salão" className="wp-logo" />
+
+        <div className="wp-preview" aria-hidden>
+          <div className="wp-card wp-main">
+            <div className="wp-label">Faturamento de dezembro</div>
+            <div className="wp-value">R$ 3.255,00</div>
+            <div className="wp-progress"><span style={{ width: '47%' }} /></div>
+            <div className="wp-sub">47% da meta do mês</div>
+          </div>
+          <div className="wp-card wp-agenda">
+            <div className="wp-label">Hoje</div>
+            {[
+              ['09:00', 'Camila', 'Manicure'],
+              ['10:30', 'Mariana', 'Coloração'],
+              ['15:00', 'Beatriz', 'Corte'],
+            ].map(([h, n, sv]) => (
+              <div className="wp-row" key={h}>
+                <span className="wp-hour">{h}</span>
+                <span className="wp-dot" />
+                <span><b>{n}</b> · {sv}</span>
+              </div>
+            ))}
+          </div>
+          <div className="wp-chip"><Package size={14} /> Estoque atualizado</div>
         </div>
 
-        <div className="welcome-hero" aria-hidden>
-          <div className="hero-plate" />
-          <img src={stickers.secador} className="sticker hs hs-secador" alt="" />
-          <img src={stickers.tesoura} className="sticker hs hs-tesoura" alt="" />
-          <img src={stickers.tigelaColoracao} className="sticker hs hs-tigela" alt="" />
-          <img src={stickers.esmalte} className="sticker hs hs-esmalte" alt="" />
-          <img src={stickers.cosmeticos} className="sticker hs hs-cosmeticos" alt="" />
-          <div className="hs hs-glow"><Glow mood="feliz" size={96} float /></div>
+        <div className="wp-copy">
+          <h1 className="wp-title">A gestão do seu salão, num só lugar.</h1>
+          <p className="wp-text">Agenda, clientes, estoque e finanças organizados, com preço justo calculado para cada serviço.</p>
+          <ul className="wp-feats">
+            <li><CalendarCheck size={18} /> Agenda com confirmação pelo WhatsApp</li>
+            <li><Wallet size={18} /> Lucro real, taxas e caixa previsto</li>
+            <li><Package size={18} /> Baixa automática no estoque</li>
+          </ul>
         </div>
 
         <div className="welcome-actions">
           <button className="btn primary block" onClick={() => setStep('form')}>Começar</button>
-          <button className="btn outline block" onClick={() => setStep('tour')}>Conheça o app</button>
           {cloud.configured && (
-            <button className="btn ghost block" onClick={() => setStep('login')}>Já tenho conta</button>
+            <button className="btn outline block" onClick={() => setStep('login')}>Já tenho conta</button>
           )}
+          <button className="link wp-tour" onClick={() => setStep('tour')}>Conhecer o app</button>
         </div>
       </div>
     )
