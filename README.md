@@ -7,7 +7,8 @@
 ## Stack
 
 - **PWA mobile-first** com React 19 + TypeScript + Vite. Abre no navegador do celular e pode ser instalada na tela inicial ("Adicionar à tela de início"). Funciona sem internet.
-- Dados guardados no próprio aparelho (`localStorage`) nesta primeira versão. Nada vai para servidor.
+- Dados guardados no próprio aparelho (`localStorage`), funcionando sem internet. Com uma conta, tudo é sincronizado na nuvem ([Supabase](https://supabase.com)) e dá para usar no celular e no computador.
+- **Catálogo online por salão** em `/<link-do-salao>`, com pedidos de horário que caem na Agenda. Como ligar a nuvem e publicar: [docs/nuvem.md](docs/nuvem.md).
 - Ícones [Lucide](https://lucide.dev), fontes do manual de marca (Unbounded, Sora e Plus Jakarta Sans) empacotadas via Fontsource.
 - Se no futuro precisar publicar nas lojas, dá para empacotar a mesma base com Capacitor.
 
@@ -33,6 +34,9 @@ Seguindo a "Primeira versão" do plano de ideias:
 | **Finanças** | Lucro líquido, entradas, saídas, meta do mês, serviços que mais rendem por hora, fiado com lembrete gentil por WhatsApp, quem pagou o quê (por forma de pagamento), saídas e "meu salário" (pró-labore). |
 | **Estoque** | Produtos por categoria com mínimo e validade, aviso de "acabando", lista de compras para compartilhar. |
 | **Tempo de química** | Cronômetros de pausa por cliente, com som e vibração. |
+| **Conta e nuvem** (Mais) | Entrar ou criar conta com e-mail e senha, sincronização automática entre aparelhos, "Já tenho conta" nas boas-vindas para trazer os dados para um aparelho novo. |
+| **Meu catálogo** (Mais) | Link próprio para Instagram e WhatsApp, capa, logo, galeria, apresentação, endereço, serviços e preços que aparecem, horários de atendimento, regras dos pedidos. |
+| **Catálogo público** (`/<link>`) | A cliente vê serviços, fotos e horários, escolhe serviços e um horário livre e pede. O pedido aparece na Agenda para aceitar (vira horário confirmado e cadastra a cliente) ou recusar, com mensagem pronta no WhatsApp. |
 
 O app abre com dados de exemplo para dar para explorar; em **Mais › Ajustes** dá para apagar tudo e começar do zero.
 
@@ -69,4 +73,3 @@ A cartela foi dividida em adesivos individuais (`design/stickers/` em PNG origin
 
 - **Segunda versão:** ficha técnica do serviço, baixa automática no estoque, compras pelo QR Code da nota, lucro por hora descontando produto.
 - **Terceira versão:** agenda inteligente, lista de espera, link de agendamento, fidelidade e divulgação.
-- Login e sincronização na nuvem para não depender de um único aparelho.

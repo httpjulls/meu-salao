@@ -1,3 +1,5 @@
+import type { CatalogConfig } from '../cloud/catalog'
+
 export type Category = 'cabelo' | 'unhas' | 'estetica' | 'cilios'
 
 export type PayMethod = 'pix' | 'debito' | 'credito' | 'dinheiro' | 'fiado'
@@ -84,4 +86,6 @@ export interface DB {
   payments: Payment[]
   expenses: Expense[]
   products: Product[]
+  /** Catálogo online (só existe depois que a dona abre Mais › Meu catálogo). */
+  catalogo?: CatalogConfig
 }

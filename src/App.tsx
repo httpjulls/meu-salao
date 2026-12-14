@@ -15,6 +15,9 @@ import Estoque from './screens/Estoque'
 import TimerQuimica from './screens/TimerQuimica'
 import Servicos from './screens/Servicos'
 import Ajustes from './screens/Ajustes'
+import MeuCatalogo from './screens/MeuCatalogo'
+import Conta, { CloudSheets } from './screens/Conta'
+import { CloudProvider } from './cloud/CloudContext'
 
 function TabBar() {
   const { tab, setTab } = useApp()
@@ -43,7 +46,13 @@ function TabBar() {
 function Router() {
   const { db } = useStore()
   const { tab, stack } = useApp()
-  if (!db.settings.onboarded) return <Welcome />
+  if (!db.settings.onboarded)
+    return (
+      <>
+        <Welcome />
+        <CloudSheets />
+      </>
+    )
 
   const top = stack[stack.length - 1]
   let screen
@@ -55,6 +64,8 @@ function Router() {
       case 'timer': screen = <TimerQuimica />; break
       case 'servicos': screen = <Servicos />; break
       case 'ajustes': screen = <Ajustes />; break
+      case 'catalogo': screen = <MeuCatalogo />; break
+      case 'conta': screen = <Conta />; break
     }
   } else {
     screen = {
@@ -69,6 +80,7 @@ function Router() {
     <>
       <main key={top ? JSON.stringify(top) : tab}>{screen}</main>
       <TabBar />
+      <CloudSheets />
     </>
   )
 }
@@ -76,13 +88,15 @@ function Router() {
 export default function App() {
   return (
     <StoreProvider>
-      <AppProvider>
-        <TimerProvider>
-          <div className="app">
-            <Router />
-          </div>
-        </TimerProvider>
-      </AppProvider>
+      <CloudProvider>
+        <AppProvider>
+          <TimerProvider>
+            <div className="app">
+              <Router />
+            </div>
+          </TimerProvider>
+        </AppProvider>
+      </CloudProvider>
     </StoreProvider>
   )
 }

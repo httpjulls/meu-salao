@@ -18,6 +18,8 @@ interface StoreValue {
   db: DB
   update: (fn: (db: DB) => DB) => void
   reset: () => void
+  /** Troca todos os dados de uma vez (usado pela sincronização com a nuvem). */
+  replace: (db: DB) => void
 }
 
 const Ctx = createContext<StoreValue | null>(null)
@@ -37,7 +39,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Apaga clientes, agenda, pagamentos, saídas e estoque (inclusive os exemplos).
   const reset = useCallback(() => setDb((prev) => emptyDB(prev)), [])
 
-  const value = useMemo(() => ({ db, update, reset }), [db, update, reset])
+  const replace = useCallback((next: DB) => setDb(next), [])
+
+  const value = useMemo(() => ({ db, update, reset, replace }), [db, update, reset, replace])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
