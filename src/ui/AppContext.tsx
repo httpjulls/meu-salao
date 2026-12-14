@@ -1,0 +1,78 @@
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
+
+export type Tab = 'inicio' | 'agenda' | 'glow' | 'clientes' | 'mais'
+export type Route =
+  | { name: 'cliente'; id: string }
+  | { name: 'financas' }
+  | { name: 'estoque' }
+  | { name: 'timer' }
+  | { name: 'servicos' }
+  | { name: 'ajustes' }
+
+interface Toast { id: number; text: string; sticker?: string }
+
+interface AppCtx {
+  tab: Tab
+  setTab: (t: Tab) => void
+  stack: Route[]
+  push: (r: Route) => void
+  pop: () => void
+  toast: (text: string, sticker?: string) => void
+  glowPrompt: string | null
+  askGlow: (text: string) => void
+  consumeGlowPrompt: () => void
+}
+
+const Ctx = createContext<AppCtx | null>(null)
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [tab, setTabState] = useState<Tab>('inicio')
+  const [stack, setStack] = useState<Route[]>([])
+  const [t, setT] = useState<Toast | null>(null)
+  const [glowPrompt, setGlowPrompt] = useState<string | null>(null)
+  const timer = useRef<number | undefined>(undefined)
+
+  const setTab = useCallback((x: Tab) => {
+    setStack([])
+    setTabState(x)
+    window.scrollTo({ top: 0 })
+  }, [])
+  const push = useCallback((r: Route) => {
+    setStack((s) => [...s, r])
+    window.scrollTo({ top: 0 })
+  }, [])
+  const pop = useCallback(() => setStack((s) => s.slice(0, -1)), [])
+  const toast = useCallback((text: string, sticker?: string) => {
+    window.clearTimeout(timer.current)
+    setT({ id: Date.now(), text, sticker })
+    timer.current = window.setTimeout(() => setT(null), sticker ? 3200 : 2400)
+  }, [])
+  const askGlow = useCallback((text: string) => {
+    setGlowPrompt(text)
+    setStack([])
+    setTabState('glow')
+  }, [])
+  const consumeGlowPrompt = useCallback(() => setGlowPrompt(null), [])
+
+  const value = useMemo(
+    () => ({ tab, setTab, stack, push, pop, toast, glowPrompt, askGlow, consumeGlowPrompt }),
+    [tab, setTab, stack, push, pop, toast, glowPrompt, askGlow, consumeGlowPrompt],
+  )
+  return (
+    <Ctx.Provider value={value}>
+      {children}
+      {t && (
+        <div className="toast" role="status" key={t.id}>
+          {t.sticker && <img src={t.sticker} alt="" className="sticker sticker-pop" />}
+          <span style={{ fontWeight: 600 }}>{t.text}</span>
+        </div>
+      )}
+    </Ctx.Provider>
+  )
+}
+
+export function useApp() {
+  const v = useContext(Ctx)
+  if (!v) throw new Error('useApp fora do AppProvider')
+  return v
+}
