@@ -15,6 +15,15 @@ import Estoque from './screens/Estoque'
 import TimerQuimica from './screens/TimerQuimica'
 import Servicos from './screens/Servicos'
 import Ajustes from './screens/Ajustes'
+import Preco from './screens/Preco'
+import Compras from './screens/Compras'
+import Crescimento from './screens/Crescimento'
+import Mei from './screens/Mei'
+import Espera from './screens/Espera'
+import Horarios from './screens/Horarios'
+import Mensagens from './screens/Mensagens'
+import { Checklist, ContaRapida, Esterilizacao, Mistura } from './screens/Rotina'
+import { Campanhas, Posts } from './screens/Divulgacao'
 
 function TabBar() {
   const { tab, setTab } = useApp()
@@ -55,6 +64,19 @@ function Router() {
       case 'timer': screen = <TimerQuimica />; break
       case 'servicos': screen = <Servicos />; break
       case 'ajustes': screen = <Ajustes />; break
+      case 'preco': screen = <Preco />; break
+      case 'compras': screen = <Compras />; break
+      case 'crescimento': screen = <Crescimento />; break
+      case 'mei': screen = <Mei />; break
+      case 'espera': screen = <Espera />; break
+      case 'horarios': screen = <Horarios />; break
+      case 'mensagens': screen = <Mensagens />; break
+      case 'conta': screen = <ContaRapida />; break
+      case 'mistura': screen = <Mistura />; break
+      case 'checklist': screen = <Checklist />; break
+      case 'esterilizacao': screen = <Esterilizacao />; break
+      case 'posts': screen = <Posts />; break
+      case 'campanhas': screen = <Campanhas />; break
     }
   } else {
     screen = {

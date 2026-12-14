@@ -1,5 +1,6 @@
 import type { DB, PayMethod, Service } from '../data/types'
-import { apptsOn, birthdaysToday, clientById, lowStock, monthSummary, nearExpiry, pendingPayments, returnsDue, serviceNames } from '../data/selectors'
+import { apptsOn, birthdaysToday, clientById, forecast, lostClients, lowStock, monthSummary, nearExpiry, pendingPayments, returnsDue, serviceNames, yearIncome } from '../data/selectors'
+import { serviceBreakdown } from './costs'
 import type { GlowMood } from '../assets'
 import { addDays, firstName, METHOD_LABEL, money, monthKey, normalize, today } from './format'
 
@@ -94,6 +95,8 @@ export const GREETING_SUGGESTIONS = [
   'Quem está devendo?',
   'Agenda de hoje',
   'O que está acabando?',
+  'O que mais compensa?',
+  'Quanto vai entrar esta semana?',
 ]
 
 export function greeting(db: DB): GlowReply {
@@ -152,6 +155,35 @@ export function think(input: string, db: DB): GlowReply {
       text: `Olha só o que eu entendi! Confere antes de eu registrar. ${notes.join(' ')}`.trim(),
       card: { type: 'review', draft },
     }
+  }
+
+  if (/\b(previsto|vai entrar|vou receber|vou ganhar|caixa previsto|previsao)\b/.test(t)) {
+    const end = addDays(today(), 6)
+    const w = forecast(db, today(), end)
+    const m = forecast(db, today(), `${monthKey(today())}-31`)
+    return { mood: 'feliz', text: `Pela agenda, devem entrar ${money(w.value)} nos próximos 7 dias (${w.count} atendimentos) e ${money(m.value)} até o fim do mês.`, card: { type: 'sticker', sticker: 'lucroNoCaixa' } }
+  }
+
+  if (/\b(mei|das|imposto|limite)\b/.test(t)) {
+    const inc = yearIncome(db)
+    const lim = db.settings.meiLimit
+    return { mood: inc > lim * 0.8 ? 'surpresa' : 'feliz', text: `Este ano você faturou ${money(inc)}, ${Math.round((inc / lim) * 100)}% do limite do MEI (${money(lim)}). O DAS vence todo dia ${db.settings.meiDasDay}; acompanhe em Mais › MEI.` }
+  }
+
+  if (/\b(compensa|lucro por hora|preco justo|mais rende|abaixo)\b/.test(t)) {
+    const list = db.services.map((s) => ({ s, b: serviceBreakdown(db, s) })).sort((a, b) => b.b.perHour - a.b.perHour)
+    const below = list.filter((x) => !x.b.ok)
+    return {
+      mood: below.length ? 'surpresa' : 'feliz',
+      text: `O que mais compensa é ${list[0].s.name} (${money(list[0].b.perHour)}/h de lucro).${below.length ? ` Atenção: ${below.map((x) => x.s.name).join(', ')} ${below.length === 1 ? 'está' : 'estão'} abaixo do preço justo.` : ' Todos os preços estão ok.'}`,
+      card: { type: 'list', title: 'Lucro por hora', items: list.slice(0, 5).map((x) => ({ title: x.s.name, subtitle: x.b.ok ? 'preço ok' : `justo: ${money(x.b.fair)}`, trailing: `${money(x.b.perHour)}/h` })) },
+    }
+  }
+
+  if (/\b(sumid\w*|reconquist\w*|nao volta\w*)\b/.test(t)) {
+    const lost = lostClients(db)
+    if (!lost.length) return { mood: 'feliz', text: 'Nenhuma cliente sumida. Todo mundo voltando! 💖' }
+    return { mood: 'triste', text: `${lost.length} ${lost.length === 1 ? 'cliente não volta' : 'clientes não voltam'} há mais de 60 dias. Em Clientes › Sumidas tem mensagem pronta para reconquistar.`, card: { type: 'list', title: 'Clientes sumidas', items: lost.slice(0, 6).map(({ c, st }) => ({ title: c.name, subtitle: st.last ? serviceNames(db, st.last.serviceIds) : '', trailing: st.last!.date.split('-').reverse().slice(0, 2).join('/') })) } }
   }
 
   if (/\b(faturei|faturamento|lucro|ganhei|resumo|quanto entrou|financas|caixa)\b/.test(t)) {

@@ -65,8 +65,17 @@ A cartela foi dividida em adesivos individuais (`design/stickers/` em PNG origin
 | Dona do meu negócio | Menu Mais e "meu salário" |
 | Tesoura, secador, tigela, esmalte, cosméticos | Ícones de serviços e produtos |
 
-## Próximos passos (plano de ideias)
+## Novidades da versão 0.2
 
-- **Segunda versão:** ficha técnica do serviço, baixa automática no estoque, compras pelo QR Code da nota, lucro por hora descontando produto.
-- **Terceira versão:** agenda inteligente, lista de espera, link de agendamento, fidelidade e divulgação.
-- Login e sincronização na nuvem para não depender de um único aparelho.
+- **Ficha técnica do serviço**: quanto de cada produto o serviço gasta, custo por atendimento e aviso quando o preço está abaixo do justo. O estoque baixa sozinho a cada atendimento.
+- **Calculadora de custo**: produtos, descartáveis, custos fixos por hora, taxa da maquininha e margem → preço justo e quanto cai na conta em cada forma de pagamento.
+- **Finanças**: taxas da maquininha, caixa previsto pela agenda, lucro por hora descontando produto, relatório de crescimento e MEI (DAS e limite anual).
+- **Estoque**: registro de compra pela nota fiscal (QR Code + texto da NFC-e), comparador de preços por loja e lista de compras com total.
+- **Agenda inteligente**: intervalo de limpeza, sugestões para horário vago, lista de espera com encaixe quando alguém desmarca, sinal via Pix para quem já faltou, pedido de avaliação, horários vazios.
+- **Clientes**: ficha de saúde, fidelidade, pacotes e assinaturas, fórmulas de coloração, indicações, galeria antes/depois com autorização de imagem, filtros (retorno, aniversário, sumidas, fiéis).
+- **Dia a dia**: conta rápida, calculadora de mistura, checklist de abertura e fechamento, registro de esterilização (exporta planilha).
+- **Divulgação**: mensagens prontas, posts de antes e depois para feed e stories, campanhas por data.
+
+## Próximos passos
+
+- Catálogo online e link de agendamento, com login e sincronização na nuvem (em andamento em outro PR).

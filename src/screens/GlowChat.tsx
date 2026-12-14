@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, Mic, SendHorizontal, X } from 'lucide-react'
 import { stickers, type GlowMood } from '../assets'
 import { useStore } from '../data/store'
-import { registerAttendance } from '../data/actions'
+import { crossedMin, registerAttendance } from '../data/actions'
 import { monthSummary } from '../data/selectors'
 import type { PayMethod } from '../data/types'
 import { greeting, think, type GlowCard, type GlowReply, type RegisterDraft } from '../lib/glowBrain'
@@ -103,6 +103,9 @@ export default function GlowChat() {
     } else {
       reply({ mood: 'feliz', text: `Atendimento registrado com sucesso! ${money(draft.amount)} no ${METHOD_LABEL[draft.method]} já está nas suas finanças.`, card: { type: 'sticker', sticker: 'lucroNoCaixa' } })
     }
+    const low = crossedMin(db, next)
+    if (low.length)
+      window.setTimeout(() => reply({ mood: 'surpresa', text: `Dei baixa no estoque e ${low.map((p) => p.name).join(', ')} ${low.length === 1 ? 'chegou' : 'chegaram'} no mínimo. Hora de repor!`, card: { type: 'sticker', sticker: 'horaDeRepor' } }), 700)
   }
 
   const cancelDraft = (msgId: number) => {

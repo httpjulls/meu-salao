@@ -8,6 +8,19 @@ export type Route =
   | { name: 'timer' }
   | { name: 'servicos' }
   | { name: 'ajustes' }
+  | { name: 'preco' }
+  | { name: 'conta' }
+  | { name: 'mistura' }
+  | { name: 'checklist' }
+  | { name: 'esterilizacao' }
+  | { name: 'espera' }
+  | { name: 'horarios' }
+  | { name: 'mensagens' }
+  | { name: 'crescimento' }
+  | { name: 'mei' }
+  | { name: 'compras' }
+  | { name: 'posts' }
+  | { name: 'campanhas' }
 
 interface Toast { id: number; text: string; sticker?: string }
 

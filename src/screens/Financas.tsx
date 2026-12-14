@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { ArrowDownLeft, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, MessageCircle, Plus } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, BarChart3, CalendarDays, ChevronLeft, ChevronRight, CreditCard, Landmark, MessageCircle, Plus, Wallet } from 'lucide-react'
 import { stickers } from '../assets'
 import { useStore } from '../data/store'
 import { addExpense, markPaid } from '../data/actions'
-import { clientById, incomeDate, incomeUntilDay, isIncome, monthSummary, pendingPayments } from '../data/selectors'
+import { clientById, forecast, incomeDate, incomeUntilDay, isIncome, monthSummary, pendingPayments } from '../data/selectors'
 import type { ExpenseCategory, PayMethod } from '../data/types'
-import { fromISO, METHOD_LABEL, money, monthKey, monthLabel, shiftMonth, today, whatsappLink } from '../lib/format'
+import { addDays, fromISO, METHOD_LABEL, money, monthKey, monthLabel, shiftMonth, today, whatsappLink } from '../lib/format'
 import { msg } from '../lib/messages'
 import { useApp } from '../ui/AppContext'
 import { BackHeader, ChipGroup, Field, Progress, Sheet, Sticker } from '../ui/components'
@@ -15,6 +15,7 @@ const EXP_LABEL: Record<ExpenseCategory, string> = {
   aluguel: 'Aluguel',
   contas: 'Contas',
   'pro-labore': 'Meu salário',
+  impostos: 'Impostos (DAS)',
   outros: 'Outros',
 }
 
@@ -36,7 +37,7 @@ function Sparkline({ values }: { values: number[] }) {
 
 export default function Financas() {
   const { db, update } = useStore()
-  const { toast } = useApp()
+  const { toast, push } = useApp()
   const [key, setKey] = useState(monthKey(today()))
   const [view, setView] = useState<'entradas' | 'saidas'>('entradas')
   const [adding, setAdding] = useState(false)
@@ -46,6 +47,13 @@ export default function Financas() {
   const pct = goal ? (s.income / goal) * 100 : 0
   const isCurrent = key === monthKey(today())
   const pend = pendingPayments(db)
+  const t = today()
+  const dow = (new Date().getDay() + 6) % 7
+  const weekEnd = addDays(t, 6 - dow)
+  const monthEnd = `${key}-${String(new Date(Number(key.slice(0, 4)), Number(key.slice(5)), 0).getDate()).padStart(2, '0')}`
+  const fWeek = forecast(db, t, weekEnd)
+  const fMonth = forecast(db, t, monthEnd)
+  const fConfirmed = forecast(db, t, monthEnd, true)
   // entradas vs. o mesmo período do mês anterior (no mês atual, até hoje)
   const cmpDay = isCurrent ? Number(today().slice(8)) : 31
   const prevIncome = incomeUntilDay(db, shiftMonth(key, -1), cmpDay)
@@ -101,6 +109,28 @@ export default function Financas() {
         </div>
       </div>
 
+      <div className="card flat" style={{ marginTop: 12, padding: 14 }}>
+        <div className="row" style={{ marginBottom: 4 }}><CreditCard size={18} color="var(--roxo)" /><b>Taxas da maquininha</b></div>
+        <div className="kv"><span className="muted">Recebido (bruto)</span><b>{money(s.income)}</b></div>
+        <div className="kv"><span className="muted">Taxas</span><b style={{ color: '#a43b13' }}>−{money(s.fees)}</b></div>
+        <div className="kv"><span className="muted">Caiu na conta</span><b>{money(s.net)}</b></div>
+      </div>
+
+      {isCurrent && (
+        <div className="card roxo" style={{ marginTop: 12 }}>
+          <div className="row" style={{ marginBottom: 6 }}><Wallet size={18} color="var(--roxo)" /><b>Caixa previsto pela agenda</b></div>
+          <div className="grid2">
+            <div><div className="tiny muted">Até domingo</div><div className="num" style={{ fontSize: 20 }}>{money(fWeek.value)}</div><div className="tiny muted">{fWeek.count} atendimentos</div></div>
+            <div><div className="tiny muted">Até o fim do mês</div><div className="num" style={{ fontSize: 20 }}>{money(fMonth.value)}</div><div className="tiny muted">{money(fConfirmed.value)} já confirmados</div></div>
+          </div>
+          {goal > 0 && s.income < goal && (
+            <p className="small" style={{ marginTop: 8, fontWeight: 600 }}>
+              {s.income + fMonth.value >= goal ? 'Com a agenda de hoje, você chega na meta!' : `Com a agenda atual, faltariam ${money(goal - s.income - fMonth.value)} para a meta.`}
+            </p>
+          )}
+        </div>
+      )}
+
       <div className="card row" style={{ marginTop: 12 }}>
         <Sticker src={pct >= 100 ? stickers.metaAlcancada : stickers.metaProgresso} size={76} tilt="l" />
         <div className="grow">
@@ -114,10 +144,23 @@ export default function Financas() {
         </div>
       </div>
 
+      <div className="section-title"><h2 className="h2">Resumo do mês</h2></div>
+      <div className="card flat" style={{ padding: 14 }}>
+        <div className="kv"><span className="muted">Clientes novas</span><b>{s.newClients}</b></div>
+        <div className="kv"><span className="muted">Ticket médio</span><b>{money(avgTicket)}</b></div>
+        {s.topByCount.slice(0, 3).map((x, i) => (
+          <div className="kv" key={x.id}><span className="muted">{i === 0 ? 'Mais feito' : `${i + 1}º mais feito`}</span><b>{x.name} ({x.count}×)</b></div>
+        ))}
+      </div>
+      <div className="grid2" style={{ marginTop: 12 }}>
+        <button className="card tap row" style={{ padding: 12 }} onClick={() => push({ name: 'crescimento' })}><div className="list-ico lima"><BarChart3 size={20} /></div><b className="small">Relatório de crescimento</b></button>
+        <button className="card tap row" style={{ padding: 12 }} onClick={() => push({ name: 'mei' })}><div className="list-ico roxo"><Landmark size={20} /></div><b className="small">MEI e DAS</b></button>
+      </div>
+
       {s.services.length > 0 && (
         <>
-          <div className="section-title"><h2 className="h2">Serviços que mais rendem</h2></div>
-          <p className="small muted" style={{ marginTop: -6, marginBottom: 10 }}>Quanto cada serviço rende por hora de trabalho.</p>
+          <div className="section-title"><h2 className="h2">Lucro por hora</h2></div>
+          <p className="small muted" style={{ marginTop: -6, marginBottom: 10 }}>Quanto cada serviço rende por hora, já descontando o produto usado. Responde: o que compensa?</p>
           <div className="stack" style={{ gap: 10 }}>
             {s.services.slice(0, 5).map((x, i) => (
               <div className="card flat" key={x.id} style={{ padding: 12 }}>
@@ -126,7 +169,7 @@ export default function Financas() {
                   <span className="num" style={{ fontSize: 15 }}>{money(x.perHour).replace(',00', '')}/h</span>
                 </div>
                 <Progress value={(x.perHour / maxPerHour) * 100} light tone={i > 2 ? 'warn' : undefined} />
-                <div className="tiny muted" style={{ marginTop: 6 }}>{x.count}× • {money(x.revenue)}</div>
+                <div className="tiny muted" style={{ marginTop: 6 }}>{x.count}× • {money(x.revenue)} • produtos {money(x.productCost)}</div>
               </div>
             ))}
           </div>

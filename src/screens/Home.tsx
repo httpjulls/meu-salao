@@ -1,9 +1,10 @@
-import { ArrowRight, ArrowUpRight, Bell, Boxes, CalendarDays, Cake, PiggyBank, Users } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bell, Boxes, CalendarDays, Cake, ClipboardCheck, Landmark, PiggyBank, Users } from 'lucide-react'
 import { stickers } from '../assets'
 import { useStore } from '../data/store'
 import { apptsOn, incomeUntilDay, birthdaysToday, clientById, forecastToday, lowStock, monthSummary, nextAppointments, pendingPayments, returnsDue, serviceNames } from '../data/selectors'
 import { addDays, cap, firstName, longDate, money, monthKey, shiftMonth, today } from '../lib/format'
 import { useApp } from '../ui/AppContext'
+import { nextDas } from './Mei'
 import { Avatar, Glow, Progress, Sticker } from '../ui/components'
 
 export default function Home() {
@@ -23,6 +24,8 @@ export default function Home() {
   const pend = pendingPayments(db)
   const returns = returnsDue(db)
   const bdays = birthdaysToday(db)
+  const das = nextDas(db.settings.meiDasDay, db.settings.meiPaidMonths)
+  const checklistLeft = db.settings.checklistOpen.filter((i) => !(db.checklistDone[t] ?? []).includes(i)).length
   const name = db.settings.ownerName ? firstName(db.settings.ownerName) : 'poderosa'
   const hasAlerts = low.length > 0 || pend.length > 0 || returns.length > 0
 
@@ -146,6 +149,26 @@ export default function Home() {
             <div className="grow">
               <div style={{ fontWeight: 700 }}>Pagamentos pendentes</div>
               <div className="small muted">{money(pend.reduce((a, p) => a + p.amount, 0))} em aberto</div>
+            </div>
+            <ArrowRight size={18} color="var(--texto-3)" />
+          </button>
+        )}
+        {das && das.inDays <= 5 && (
+          <button className="list-item" onClick={() => push({ name: 'mei' })}>
+            <div className="list-ico roxo"><Landmark size={20} /></div>
+            <div className="grow">
+              <div style={{ fontWeight: 700 }}>{das.inDays < 0 ? 'DAS do MEI atrasado' : das.inDays === 0 ? 'DAS do MEI vence hoje' : `DAS do MEI vence em ${das.inDays} ${das.inDays === 1 ? 'dia' : 'dias'}`}</div>
+              <div className="small muted">{money(db.settings.meiDasValue)}</div>
+            </div>
+            <ArrowRight size={18} color="var(--texto-3)" />
+          </button>
+        )}
+        {checklistLeft > 0 && (
+          <button className="list-item" onClick={() => push({ name: 'checklist' })}>
+            <div className="list-ico rosa"><ClipboardCheck size={20} /></div>
+            <div className="grow">
+              <div style={{ fontWeight: 700 }}>Checklist de abertura</div>
+              <div className="small muted">{checklistLeft} {checklistLeft === 1 ? 'item' : 'itens'} para hoje</div>
             </div>
             <ArrowRight size={18} color="var(--texto-3)" />
           </button>
