@@ -9,8 +9,15 @@ export const supabase: SupabaseClient | null =
 
 export const cloudConfigured = !!supabase
 
+/**
+ * Endereço público do site. No navegador é o próprio endereço da página; no app Android
+ * a página roda em https://localhost, então usa VITE_PUBLIC_URL (ex.: https://meusalao.vercel.app).
+ */
+export const publicOrigin = ((import.meta.env.VITE_PUBLIC_URL as string | undefined) || location.origin).replace(/\/+$/, '')
+export const publicHost = publicOrigin.replace(/^https?:\/\//, '')
+
 /** Endereço público do catálogo, ex.: https://meusalao.vercel.app/studio-da-ana */
-export const catalogUrl = (slug: string) => `${location.origin}/${slug}`
+export const catalogUrl = (slug: string) => `${publicOrigin}/${slug}`
 
 /** Mensagens de erro em português para o que vem do Supabase. */
 export function errorText(e: unknown): string {

@@ -83,3 +83,13 @@ A cartela foi dividida em adesivos individuais (`design/stickers/` em PNG origin
 ## Próximos passos
 
 - Prévia do link do catálogo no WhatsApp e Instagram com a foto e o nome de cada salão.
+
+## App Android (APK)
+
+O app é empacotado para Android com o [Capacitor](https://capacitorjs.com). A cada mudança no `main`, o GitHub Actions (`.github/workflows/android-apk.yml`) gera um APK e publica em **Releases**, pronto para baixar no celular e instalar.
+
+- Gerar na mão: `npm run android:apk` (precisa de Node 24, JDK 21 e Android SDK). O arquivo sai em `android/app/build/outputs/apk/release/`.
+- Abrir no Android Studio: `npm run android && npx cap open android`.
+- Os ícones e a tela de abertura ficam em `android/app/src/main/res` (feitos a partir de `design/brand/icone.png`).
+- Assinatura: por padrão usa `android/app/meusalao-sideload.keystore`, que serve para instalar direto no celular e manter as atualizações. Antes de publicar na Play Store, crie uma chave privada e cadastre nos segredos do repositório: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`.
+- Nuvem no APK: cadastre `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e `VITE_PUBLIC_URL` em Settings > Secrets and variables > Actions > **Variables**.
