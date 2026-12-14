@@ -10,6 +10,7 @@ import { feeValue } from '../lib/costs'
 import { msg } from '../lib/messages'
 import { useApp } from '../ui/AppContext'
 import { ChipGroup, Field, Sheet, Sticker } from '../ui/components'
+import { PedidosBanner } from './PedidosCatalogo'
 
 const OPEN = 9 * 60
 const CLOSE = 19 * 60
@@ -95,6 +96,8 @@ export default function Agenda() {
         <h2 className="h3">{sel === today() ? `Hoje, ${longDate(sel).split(', ')[1]}` : cap(longDate(sel))}</h2>
         <span className="small muted">{clientsCount} {clientsCount === 1 ? 'atendimento' : 'atendimentos'}</span>
       </div>
+
+      <PedidosBanner />
 
       {allConfirmed && !isPast && (
         <div className="card lima-claro row" style={{ marginBottom: 14, padding: 12 }}>

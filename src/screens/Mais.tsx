@@ -1,6 +1,7 @@
-import { BarChart3, Beaker, Boxes, Calculator, CalendarClock, ChevronRight, ClipboardCheck, Landmark, ListPlus, Megaphone, MessagesSquare, PiggyBank, Receipt, Scissors, Settings, ShieldCheck, Sparkles, Timer, Wallet } from 'lucide-react'
+import { BarChart3, Beaker, Boxes, Calculator, CalendarClock, ChevronRight, ClipboardCheck, Cloud, Landmark, ListPlus, Megaphone, MessagesSquare, PiggyBank, Receipt, Scissors, Settings, ShieldCheck, Sparkles, Store, Timer, Wallet } from 'lucide-react'
 import { stickers } from '../assets'
 import { useStore } from '../data/store'
+import { useCloud } from '../cloud/CloudContext'
 import { lowStock } from '../data/selectors'
 import { firstName } from '../lib/format'
 import { useApp, type Route } from '../ui/AppContext'
@@ -12,7 +13,28 @@ export default function Mais() {
   const { db } = useStore()
   const { push } = useApp()
   const low = lowStock(db).length
+  const cloud = useCloud()
+  const pedidos = cloud.pedidos.length
   const sections: { title: string; items: Item[] }[] = [
+    {
+      title: 'Online',
+      items: [
+        {
+          route: { name: 'catalogo' },
+          title: 'Meu catálogo',
+          sub: pedidos ? `${pedidos} ${pedidos === 1 ? 'pedido de horário novo' : 'pedidos de horário novos'}` : db.catalogo?.publicado ? 'No ar • link para Instagram e WhatsApp' : 'Seu salão online, com link próprio',
+          icon: Store,
+          tone: 'rosa',
+        },
+        {
+          route: { name: 'nuvem' },
+          title: 'Conta e nuvem',
+          sub: !cloud.configured ? 'Dados só neste aparelho' : cloud.user ? `Sincronizando como ${cloud.user.email}` : 'Entre para usar em vários aparelhos',
+          icon: Cloud,
+          tone: 'verde',
+        },
+      ],
+    },
     {
       title: 'Dinheiro',
       items: [

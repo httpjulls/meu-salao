@@ -21,6 +21,8 @@ export type Route =
   | { name: 'compras' }
   | { name: 'posts' }
   | { name: 'campanhas' }
+  | { name: 'catalogo' }
+  | { name: 'nuvem' }
 
 interface Toast { id: number; text: string; sticker?: string }
 

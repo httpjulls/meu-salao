@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { brand, stickers, type GlowMood } from '../assets'
 import { useStore } from '../data/store'
 import { Field, Glow } from '../ui/components'
+import { useCloud } from '../cloud/CloudContext'
+import { LoginForm } from './Conta'
 
 const TOUR: { mood: GlowMood; title: string; text: string; sticker: string }[] = [
   { mood: 'feliz', title: 'Seu dia em um olhar', text: 'Agenda, faturamento e alertas logo na abertura. A confirmação vai pronta pelo WhatsApp.', sticker: stickers.agendaEmDia },
@@ -32,7 +34,10 @@ function Ribbon() {
 
 export default function Welcome() {
   const { update } = useStore()
-  const [step, setStep] = useState<'intro' | 'tour' | 'form'>('intro')
+  const cloud = useCloud()
+  const [chosenStep, setStep] = useState<'intro' | 'tour' | 'form' | 'login'>('intro')
+  // entrou numa conta que ainda não tem dados na nuvem: segue o cadastro normal
+  const step = chosenStep === 'login' && cloud.user && cloud.sync.state === 'ok' ? 'form' : chosenStep
   const [slide, setSlide] = useState(0)
   const [name, setName] = useState('')
   const [salon, setSalon] = useState('')
@@ -42,6 +47,20 @@ export default function Welcome() {
       ...db,
       settings: { ...db.settings, ownerName: name.trim(), salonName: salon.trim(), onboarded: true },
     }))
+
+  if (step === 'login')
+    return (
+      <div className="welcome">
+        <button className="icon-btn ghost" onClick={() => setStep('intro')} aria-label="Voltar" style={{ marginLeft: -10 }}><ChevronLeft size={26} /></button>
+        <div className="row top" style={{ margin: '8px 0 24px' }}>
+          <Glow mood="feliz" size={76} float />
+          <div className="bubble glow" style={{ maxWidth: 'none' }}>
+            Que bom te ver de novo! Entre com o mesmo e-mail que você usa no outro aparelho e eu trago tudo para cá.
+          </div>
+        </div>
+        {cloud.user ? <p className="muted center">Buscando seus dados…</p> : <LoginForm />}
+      </div>
+    )
 
   if (step === 'intro')
     return (
@@ -66,6 +85,9 @@ export default function Welcome() {
         <div className="welcome-actions">
           <button className="btn primary block" onClick={() => setStep('form')}>Começar</button>
           <button className="btn outline block" onClick={() => setStep('tour')}>Conheça o app</button>
+          {cloud.configured && (
+            <button className="btn ghost block" onClick={() => setStep('login')}>Já tenho conta</button>
+          )}
         </div>
       </div>
     )
