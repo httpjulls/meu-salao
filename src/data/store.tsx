@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { DB } from './types'
-import { makeSeed } from './seed'
+import { emptyDB, makeSeed } from './seed'
 
 const KEY = 'meu-salao:db:v1'
 
@@ -34,10 +34,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [db])
 
   const update = useCallback((fn: (db: DB) => DB) => setDb((prev) => fn(prev)), [])
-  const reset = useCallback(() => {
-    localStorage.removeItem(KEY)
-    setDb(makeSeed())
-  }, [])
+  // Apaga clientes, agenda, pagamentos, saídas e estoque (inclusive os exemplos).
+  const reset = useCallback(() => setDb((prev) => emptyDB(prev)), [])
 
   const value = useMemo(() => ({ db, update, reset }), [db, update, reset])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

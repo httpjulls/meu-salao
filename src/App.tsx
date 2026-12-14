@@ -2,6 +2,7 @@ import { CalendarDays, Home, LayoutGrid, Users } from 'lucide-react'
 import { glow } from './assets'
 import { StoreProvider, useStore } from './data/store'
 import { AppProvider, useApp, type Tab } from './ui/AppContext'
+import { TimerProvider } from './ui/TimerContext'
 import Welcome from './screens/Welcome'
 import HomeScreen from './screens/Home'
 import Agenda from './screens/Agenda'
@@ -76,9 +77,11 @@ export default function App() {
   return (
     <StoreProvider>
       <AppProvider>
-        <div className="app">
-          <Router />
-        </div>
+        <TimerProvider>
+          <div className="app">
+            <Router />
+          </div>
+        </TimerProvider>
       </AppProvider>
     </StoreProvider>
   )

@@ -106,7 +106,7 @@ export function greeting(db: DB): GlowReply {
 }
 
 export function think(input: string, db: DB): GlowReply {
-  const t = normalize(input).replace(/[!?.;]/g, ' ').replace(/\s+/g, ' ')
+  const t = normalize(input).replace(/[!?;]|\.(?!\d)/g, ' ').replace(/\s+/g, ' ')
   const tSpaced = ` ${t} `
 
   if (/^(oi|ola|bom dia|boa tarde|boa noite|e ai|hey)\b/.test(t) && t.split(' ').length <= 3) return greeting(db)

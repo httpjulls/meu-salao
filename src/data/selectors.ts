@@ -14,9 +14,12 @@ export const apptsOn = (db: DB, date: string) =>
 
 /** Pagamentos que contam como entrada (fiado só conta quando quitado). */
 export const isIncome = (p: DB['payments'][number]) => p.method !== 'fiado' || !!p.paidAt
+/** Dia em que o dinheiro entrou (um fiado quitado conta no dia em que foi pago). */
+export const incomeDate = (p: DB['payments'][number]) => p.paidAt ?? p.date
 
 export function monthSummary(db: DB, key: string) {
-  const pays = db.payments.filter((p) => monthKey(p.date) === key)
+  // entradas contam no mês em que o dinheiro entrou; pendentes, no mês do atendimento
+  const pays = db.payments.filter((p) => monthKey(isIncome(p) ? incomeDate(p) : p.date) === key)
   const income = pays.filter(isIncome).reduce((s, p) => s + p.amount, 0)
   const pending = pays.filter((p) => !isIncome(p)).reduce((s, p) => s + p.amount, 0)
   const expenses = db.expenses.filter((e) => monthKey(e.date) === key)
@@ -49,7 +52,7 @@ export function monthSummary(db: DB, key: string) {
 
 /** Entradas de um mês até um dia (para comparar com o mesmo período do mês anterior). */
 export const incomeUntilDay = (db: DB, key: string, day: number) =>
-  db.payments.filter((p) => monthKey(p.date) === key && Number(p.date.slice(8)) <= day && isIncome(p)).reduce((s, p) => s + p.amount, 0)
+  db.payments.filter((p) => isIncome(p) && monthKey(incomeDate(p)) === key && Number(incomeDate(p).slice(8)) <= day).reduce((s, p) => s + p.amount, 0)
 
 export const forecastToday = (db: DB) =>
   apptsOn(db, today())

@@ -1,17 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Play, RotateCcw, X } from 'lucide-react'
 import { stickers } from '../assets'
 import { useStore } from '../data/store'
 import { pad } from '../lib/format'
-import { useApp } from '../ui/AppContext'
+import { useTimers } from '../ui/TimerContext'
 import { BackHeader, Field, Sticker } from '../ui/components'
-
-interface ChemTimer { id: string; label: string; total: number; endAt: number; done?: boolean }
-
-const KEY = 'meu-salao:timers'
-const loadTimers = (): ChemTimer[] => {
-  try { return JSON.parse(localStorage.getItem(KEY) ?? '[]') } catch { return [] }
-}
 
 const PRESETS = [
   { label: 'Coloração', min: 35 },
@@ -20,46 +13,12 @@ const PRESETS = [
   { label: 'Hidratação', min: 20 },
 ]
 
-function beep() {
-  try {
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-    const ctx = new Ctx()
-    ;[0, 0.35, 0.7].forEach((t) => {
-      const o = ctx.createOscillator()
-      const g = ctx.createGain()
-      o.frequency.value = 880
-      g.gain.setValueAtTime(0.25, ctx.currentTime + t)
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.3)
-      o.connect(g).connect(ctx.destination)
-      o.start(ctx.currentTime + t)
-      o.stop(ctx.currentTime + t + 0.3)
-    })
-  } catch { /* sem áudio */ }
-  navigator.vibrate?.([300, 150, 300])
-}
-
 export default function TimerQuimica() {
   const { db } = useStore()
-  const { toast } = useApp()
-  const [timers, setTimers] = useState<ChemTimer[]>(loadTimers)
-  const [now, setNow] = useState(Date.now())
+  const { timers, setTimers, now } = useTimers()
   const [who, setWho] = useState('')
   const [preset, setPreset] = useState(PRESETS[0])
   const [mins, setMins] = useState(PRESETS[0].min)
-
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(timers)) }, [timers])
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 500)
-    return () => window.clearInterval(id)
-  }, [])
-  useEffect(() => {
-    const finished = timers.filter((t) => !t.done && t.endAt <= now)
-    if (finished.length) {
-      beep()
-      toast(`Tempo de ${finished[0].label.toLowerCase()} acabou!`, stickers.tempoDeQuimica)
-      setTimers((ts) => ts.map((t) => (finished.some((f) => f.id === t.id) ? { ...t, done: true } : t)))
-    }
-  }, [now, timers, toast])
 
   const start = () => {
     const label = who.trim() ? `${preset.label} • ${who.trim()}` : preset.label

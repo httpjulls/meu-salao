@@ -3,7 +3,7 @@ import { ArrowDownLeft, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, M
 import { stickers } from '../assets'
 import { useStore } from '../data/store'
 import { addExpense, markPaid } from '../data/actions'
-import { clientById, incomeUntilDay, isIncome, monthSummary, pendingPayments } from '../data/selectors'
+import { clientById, incomeDate, incomeUntilDay, isIncome, monthSummary, pendingPayments } from '../data/selectors'
 import type { ExpenseCategory, PayMethod } from '../data/types'
 import { fromISO, METHOD_LABEL, money, monthKey, monthLabel, shiftMonth, today, whatsappLink } from '../lib/format'
 import { msg } from '../lib/messages'
@@ -55,7 +55,7 @@ export default function Financas() {
   const days = new Date(Number(key.slice(0, 4)), Number(key.slice(5)), 0).getDate()
   const lastDay = isCurrent ? Number(today().slice(8)) : days
   const daily = Array.from({ length: lastDay }, (_, i) =>
-    s.payments.filter((p) => isIncome(p) && Number(p.date.slice(8)) === i + 1).reduce((a, p) => a + p.amount, 0),
+    s.payments.filter((p) => isIncome(p) && Number(incomeDate(p).slice(8)) === i + 1).reduce((a, p) => a + p.amount, 0),
   )
   const series = daily.map((_, i) => daily.slice(0, i + 1).reduce((a, v) => a + v, 0))
   const maxPerHour = Math.max(1, ...s.services.map((x) => x.perHour))
@@ -169,11 +169,11 @@ export default function Financas() {
               <div className="kv" key={m}><span className="muted">{METHOD_LABEL[m]}</span><b>{money(s.byMethod[m] ?? 0)}</b></div>
             ))}
           </div>
-          {[...s.payments].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 30).map((p) => (
+          {[...s.payments].sort((a, b) => (incomeDate(a) < incomeDate(b) ? 1 : -1)).slice(0, 30).map((p) => (
             <div className="list-item" key={p.id}>
               <div className="grow">
                 <div style={{ fontWeight: 700 }} className="ellipsis">{clientById(db, p.clientId)?.name ?? 'Cliente'}</div>
-                <div className="small muted ellipsis">{p.description} • {fromISO(p.date).getDate()}/{key.slice(5)}</div>
+                <div className="small muted ellipsis">{p.description} • {fromISO(incomeDate(p)).getDate()}/{key.slice(5)}</div>
               </div>
               <div className="col" style={{ alignItems: 'flex-end', gap: 2 }}>
                 <b className="num" style={{ fontSize: 15 }}>{money(p.amount)}</b>

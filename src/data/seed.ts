@@ -2,6 +2,11 @@ import type { Appointment, DB, Expense, Payment, PayMethod } from './types'
 import { addDays, monthKey, today } from '../lib/format'
 
 /** Dados de exemplo para a primeira abertura do app. Datas são relativas a hoje. */
+/** Banco vazio para começar do zero: mantém a tabela de serviços e os ajustes. */
+export function emptyDB(base: DB): DB {
+  return { ...base, clients: [], appointments: [], payments: [], expenses: [], products: [] }
+}
+
 export function makeSeed(ownerName = '', salonName = ''): DB {
   const t = today()
   const services = [
