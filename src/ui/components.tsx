@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import { glow, type GlowMood } from '../assets'
+import { onBack } from '../lib/backButton'
 import { initials } from '../lib/format'
 import { useApp } from './AppContext'
 
@@ -74,10 +75,16 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
+    // Voltar do Android fecha a janela em vez de sair da tela.
+    const offBack = onBack(() => {
+      onClose()
+      return true
+    })
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', onKey)
+      offBack()
       document.body.style.overflow = prev
     }
   }, [open, onClose])

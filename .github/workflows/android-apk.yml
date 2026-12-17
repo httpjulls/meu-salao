@@ -1,0 +1,81 @@
+name: APK Android
+
+# Gera o APK do Meu Salão a cada mudança no main (ou na mão, em Actions > APK Android > Run workflow)
+# e publica o arquivo numa Release do GitHub, pronto para baixar no celular.
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths-ignore: ['**.md', 'docs/**', 'design/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      APP_VERSION_CODE: ${{ github.run_number }}
+      APP_VERSION_NAME: 0.2.${{ github.run_number }}
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Montar o app web e copiar para o Android
+        env:
+          PUBLIC_URL: ${{ vars.VITE_PUBLIC_URL }}
+        run: |
+          if [ -n "$PUBLIC_URL" ]; then export VITE_PUBLIC_URL="$PUBLIC_URL"; fi
+          npm run build
+          npx cap sync android
+
+      - name: Chave privada (opcional)
+        if: ${{ env.KEYSTORE_B64 != '' }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}" >> "$GITHUB_ENV"
+
+      - name: Compilar o APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Renomear
+        run: cp android/app/build/outputs/apk/release/app-release.apk "MeuSalao-$APP_VERSION_NAME.apk"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: MeuSalao-${{ env.APP_VERSION_NAME }}
+          path: MeuSalao-*.apk
+
+      - name: Publicar na Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="apk-$APP_VERSION_NAME"
+          FLAGS="--prerelease"
+          if [ "$GITHUB_REF_NAME" = "main" ]; then FLAGS="--latest"; fi
+          gh release create "$TAG" "MeuSalao-$APP_VERSION_NAME.apk" \
+            --target "$GITHUB_SHA" $FLAGS \
+            --title "Meu Salão $APP_VERSION_NAME (Android)" \
+            --notes "APK gerado a partir de \`${GITHUB_REF_NAME}\` (${GITHUB_SHA::7}). Baixe o arquivo .apk abaixo no celular e toque para instalar."

@@ -3,7 +3,7 @@ import { Camera, Copy, ExternalLink, ImagePlus, AtSign, Link2, Loader2, MapPin, 
 import '../cloud/cloud.css'
 import { serviceSticker, stickers } from '../assets'
 import { defaultCatalog, slugify, slugProblem, type CatalogConfig, type DayHours } from '../cloud/catalog'
-import { catalogUrl } from '../cloud/client'
+import { catalogUrl, publicHost } from '../cloud/client'
 import { useCloud } from '../cloud/CloudContext'
 import { compressImage } from '../cloud/images'
 import { useStore } from '../data/store'
@@ -72,7 +72,7 @@ export default function MeuCatalogo() {
             </div>
             <Sticker src={stickers.agendaCalendario} size={96} tilt="r" />
           </div>
-          <div className="link-box" style={{ marginTop: 14 }}><Link2 size={16} /><span>{location.host}/{slugify(db.settings.salonName) || 'seu-salao'}</span></div>
+          <div className="link-box" style={{ marginTop: 14 }}><Link2 size={16} /><span>{publicHost}/{slugify(db.settings.salonName) || 'seu-salao'}</span></div>
         </div>
         <div style={{ marginTop: 20 }}>
           {cloud.configured ? (
@@ -190,7 +190,7 @@ export default function MeuCatalogo() {
       {/* Link */}
       <div className="section-title"><h2 className="h3">Seu link</h2></div>
       <div className="slug-input">
-        <span>{location.host}/</span>
+        <span>{publicHost}/</span>
         <input
           value={slugDraft}
           onChange={(e) => setSlugDraft(slugify(e.target.value.replace(/\s/g, '-')) + (e.target.value.endsWith('-') ? '-' : ''))}

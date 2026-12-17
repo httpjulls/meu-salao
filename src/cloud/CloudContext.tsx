@@ -4,7 +4,7 @@ import { useStore } from '../data/store'
 import type { DB } from '../data/types'
 import { today } from '../lib/format'
 import { busyFromAgenda, publicCatalog, type PublicService } from './catalog'
-import { errorText, supabase } from './client'
+import { authRedirect, errorText, supabase } from './client'
 import { merge3 } from './merge'
 
 /** Pedido de horário feito pela página pública do catálogo. */
@@ -358,7 +358,7 @@ export function CloudProvider({ children }: { children: ReactNode }) {
     if (error) throw new Error(errorText(error))
   }, [])
   const signUp = useCallback(async (email: string, password: string) => {
-    const { data, error } = await supabase!.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: location.origin } })
+    const { data, error } = await supabase!.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: authRedirect } })
     if (error) throw new Error(errorText(error))
     return data.session ? 'ok' : 'confirmar-email'
   }, [])
@@ -371,7 +371,7 @@ export function CloudProvider({ children }: { children: ReactNode }) {
     setPublish({ state: 'idle' })
   }, [])
   const resetPassword = useCallback(async (email: string) => {
-    const { error } = await supabase!.auth.resetPasswordForEmail(email.trim(), { redirectTo: location.origin })
+    const { error } = await supabase!.auth.resetPasswordForEmail(email.trim(), { redirectTo: authRedirect })
     if (error) throw new Error(errorText(error))
   }, [])
   const updatePassword = useCallback(async (password: string) => {

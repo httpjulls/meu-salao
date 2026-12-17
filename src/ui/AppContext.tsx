@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { onBack, setupNativeBackButton } from '../lib/backButton'
 
 export type Tab = 'inicio' | 'agenda' | 'glow' | 'clientes' | 'mais'
 export type Route =
@@ -68,6 +69,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setTabState('glow')
   }, [])
   const consumeGlowPrompt = useCallback(() => setGlowPrompt(null), [])
+
+  // Voltar do Android: sai da tela aberta; sem tela aberta, volta para o Início; no Início, sai do app.
+  const nav = useRef({ tab, depth: stack.length })
+  useEffect(() => {
+    nav.current = { tab, depth: stack.length }
+  }, [tab, stack.length])
+  useEffect(() => {
+    void setupNativeBackButton()
+    return onBack(() => {
+      if (nav.current.depth > 0) {
+        pop()
+        return true
+      }
+      if (nav.current.tab !== 'inicio') {
+        setTab('inicio')
+        return true
+      }
+      return false
+    })
+  }, [pop, setTab])
 
   const value = useMemo(
     () => ({ tab, setTab, stack, push, pop, toast, glowPrompt, askGlow, consumeGlowPrompt }),
