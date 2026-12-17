@@ -13,7 +13,11 @@ export const cloudConfigured = !!supabase
  * Endereço público do site. No navegador é o próprio endereço da página; no app Android
  * a página roda em https://localhost, então usa VITE_PUBLIC_URL (ex.: https://meusalao.vercel.app).
  */
-export const publicOrigin = ((import.meta.env.VITE_PUBLIC_URL as string | undefined) || location.origin).replace(/\/+$/, '')
+const envPublicUrl = import.meta.env.VITE_PUBLIC_URL as string | undefined
+const isNativeApp = !!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()
+export const publicOrigin = (envPublicUrl || location.origin).replace(/\/+$/, '')
+/** Endereço para onde os e-mails de login voltam. No app sem VITE_PUBLIC_URL, fica a "Site URL" do Supabase. */
+export const authRedirect = envPublicUrl || !isNativeApp ? publicOrigin : undefined
 export const publicHost = publicOrigin.replace(/^https?:\/\//, '')
 
 /** Endereço público do catálogo, ex.: https://meusalao.vercel.app/studio-da-ana */

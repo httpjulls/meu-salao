@@ -21,9 +21,6 @@ jobs:
     env:
       APP_VERSION_CODE: ${{ github.run_number }}
       APP_VERSION_NAME: 0.2.${{ github.run_number }}
-      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-      VITE_PUBLIC_URL: ${{ vars.VITE_PUBLIC_URL }}
       KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v5
@@ -43,7 +40,10 @@ jobs:
         run: npm ci
 
       - name: Montar o app web e copiar para o Android
+        env:
+          PUBLIC_URL: ${{ vars.VITE_PUBLIC_URL }}
         run: |
+          if [ -n "$PUBLIC_URL" ]; then export VITE_PUBLIC_URL="$PUBLIC_URL"; fi
           npm run build
           npx cap sync android
 
